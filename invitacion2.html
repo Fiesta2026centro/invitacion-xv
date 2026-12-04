@@ -127,7 +127,7 @@ dialog legend{padding:0;font-size:1.05rem}
 .hero .fh{letter-spacing:.3em;font-size:1.75rem;margin:1.2rem 0 0;color:var(--title)}
 .hero.con-foto .inv{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.6)}
 .hero.con-foto .fh{text-shadow:0 2px 14px rgba(0,0,0,.7)}
-.banda{height:68svh;min-height:380px;background-size:cover;background-position:center 20%;background-color:var(--panel);position:relative}
+.banda{height:auto;aspect-ratio:var(--ar,3/4);max-height:86svh;background-size:cover;background-position:center 18%;background-color:var(--panel);position:relative}
 .banda::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,var(--bg) 0%,transparent 22%,transparent 78%,var(--bg) 100%)}
 .fab{position:fixed;top:calc(.8rem + env(safe-area-inset-top,0px));right:.8rem;z-index:30;width:3rem;height:3rem;padding:0;border-radius:50%;background:rgba(20,33,61,.78);color:#fff;border:1.5px solid var(--gold);font-size:1.2rem;line-height:1;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
 .fab.on{box-shadow:0 0 0 6px rgba(224,190,114,.28)}
@@ -263,6 +263,8 @@ dialog legend{padding:0;font-size:1.05rem}
   <p id="vestimenta"></p>
 </section>
 
+<div class="banda"></div>
+
 <section class="s-polvo rv" id="secAlbum">
   <h2>Comparte tus fotos</h2>
   <div class="media"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></div>
@@ -349,12 +351,13 @@ const D = {
   apiRsvp: "https://script.google.com/macros/s/AKfycbwThljD5Ip2dqJAfB4xc8or2h-CUBOSNHzIS63uHouoj6oPVs_l96Ln3UZZqiuqQm7f/exec",                           // URL de tu Apps Script (termina en /exec); guarda las confirmaciones en tu hoja
   formulario: "",                        // enlace de tu Google Form (pégalo entre las comillas)
   portada: "fotos/foto1.jpg",            // foto de la portada ("" para dejarla sin foto)
-  fotos: ["fotos/portada.jpg"],            // foto de la portada (la primera de la lista)
+  fotoEntrada: "fotos/foto11.jpg",         // foto de la pantalla de entrada (la que dice "Toca para abrir")
+  fotos: ["fotos/foto22.jpg"],            // foto donde inicia la invitación (portada)
   imgVestimenta: "",                     // foto para vestimenta; vacío = dibujo
   imgSobres: "",                         // foto para lluvia de sobres; vacío = dibujo
   imgConfirmar: "",                      // foto para confirmar asistencia; vacío = dibujo
   musica: "musica.mp3",
-  bandas: ["", "", "fotos/foto1.jpg", ""],   // fotos grandes entre secciones (en orden); "" = sin foto, se quita ese espacio
+  bandas: ["", "fotos/foto33.jpg", "fotos/foto44.jpg", "fotos/foto55.jpg", ""],   // fotos entre secciones, en orden: 1 tras la frase, 2 tras la madrina de velación, 3 tras el salón de eventos, 4 tras la vestimenta, 5 antes del cierre. "" = sin foto
   fotoCeremonia: "imagenes/ceremonia-religiosa.jpg",   // foto bajo el título Ceremonia religiosa ("" = sin foto)
   fotoRecepcion: "imagenes/comida.jpg",                // foto bajo el título Recepción ("" = sin foto)
   vestimentaTipo: "Formal",                // palabra grande bajo el código de vestimenta ("" = no se muestra)
@@ -439,7 +442,8 @@ if(G.pers&&G.ok){
 }
 const F=(D.fotos||[]).filter(Boolean);
 if(F.length){const h=$('hero'),t=new Image();t.onload=()=>{h.style.backgroundImage='url("'+F[0]+'")';h.classList.add('con-foto')};t.src=F[0]}
-document.querySelectorAll('.banda').forEach((b,i)=>{const src=(D.bandas||[])[i];if(src){b.style.backgroundImage='url("'+src+'")'}else{b.remove()}});
+document.querySelectorAll('.banda').forEach((b,i)=>{const src=(D.bandas||[])[i];if(!src){b.remove();return}
+  const t=new Image();t.onload=()=>{b.style.setProperty('--ar',t.naturalWidth+'/'+t.naturalHeight);b.style.backgroundImage='url("'+src+'")'};t.onerror=()=>b.remove();t.src=src});
 [['fotoCer',D.fotoCeremonia],['fotoRec',D.fotoRecepcion]].forEach(([id,src])=>{const el=$(id);if(src){el.src=src;el.onerror=()=>el.remove()}else{el.remove()}});
 if(D.padrinos&&D.padrinos.length){$('padrinos').innerHTML='<p class="madr">Madrina de</p><h2 class="tit" style="margin-top:.2rem"><img src="imagenes/titulo-velacion.webp" alt="Madrina de Velación" style="--sw:707"></h2>'+D.padrinos.map(p=>'<p class="par"><b>'+p.a+'</b>'+(p.b?'<span>&amp;</span><b>'+p.b+'</b>':'')+'</p>').join('')}
 if(D.album){$('albumLink').href=D.album}else{$('secAlbum').remove()}
@@ -457,7 +461,8 @@ function sonando(){b.textContent='❚❚';b.classList.add('on')}
 if(!D.musica){intro.remove()}
 else{
   $('iNom').textContent=D.nombre;document.body.style.overflow='hidden';a.preload='auto';
-  if(F.length){const t=new Image();t.onload=()=>{intro.style.backgroundImage='linear-gradient(to bottom,rgba(20,33,61,.1) 0%,rgba(20,33,61,.05) 30%,rgba(20,33,61,.7) 60%,#14213d 100%),url("'+F[0]+'")';intro.classList.add('foto')};t.src=F[0]}
+  const FE=D.fotoEntrada||F[0];
+  if(FE){const t=new Image();t.onload=()=>{intro.style.backgroundImage='linear-gradient(to bottom,rgba(20,33,61,.1) 0%,rgba(20,33,61,.05) 30%,rgba(20,33,61,.7) 60%,#14213d 100%),url("'+FE+'")';intro.classList.add('foto')};t.src=FE}
   a.play().then(()=>{sonando();entrar()}).catch(()=>{});
   $('abrirInv').onclick=()=>{a.play().then(sonando).catch(()=>{});entrar()};
 }
