@@ -347,7 +347,7 @@ const D = {
   ceremonia: { lugar: "Capilla de San Rafael", hora: "5:00 p. m.", dir: "Fracc. Carrizal, Villahermosa, Tabasco", mapa: "Parroquia de San Rafael, Fracc. Carrizal, Villahermosa, Tabasco" },
   recepcion: { lugar: "Salón de Eventos Fun City", hora: "7:00 p. m.", dir: "", mapa: "Salón de Eventos Fun City, Villahermosa, Tabasco" },
   vestimenta: "Etiqueta. Se reserva el color azul marino para la quinceañera.",
-  whatsapp: "9931328554",               // 10 dígitos; se agrega el 52 de México solo
+  whatsapp: "9931328555",               // 10 dígitos; se agrega el 52 de México solo
   apiRsvp: "https://script.google.com/macros/s/AKfycbwThljD5Ip2dqJAfB4xc8or2h-CUBOSNHzIS63uHouoj6oPVs_l96Ln3UZZqiuqQm7f/exec",                           // URL de tu Apps Script (termina en /exec); guarda las confirmaciones en tu hoja
   formulario: "",                        // enlace de tu Google Form (pégalo entre las comillas)
   portada: "fotos/foto1.jpg",            // foto de la portada ("" para dejarla sin foto)
@@ -388,7 +388,8 @@ const w=$('confirmar');
 let n=(D.whatsapp||'').replace(/\D/g,'');if(n.length===10)n='52'+n;
 const wa=n?'https://wa.me/'+n+'?text='+encodeURIComponent('Hola, tengo una duda sobre los XV años de '+D.nombre+'.'):'';
 const dlg=$('dlg'),frm=$('frm'),st=$('st');
-function abrir(){frm.hidden=false;$('gracias').hidden=true;st.textContent='';if(G.pers){if(!frm.invitados.value)frm.invitados.value=G.nombre;if(!frm.asistencia.value){sel.value=G.pases;$('bloquePers').hidden=G.pases===1;sel.required=true}}
+function abrir(){frm.hidden=false;$('gracias').hidden=true;st.textContent='';if(!G.pers&&!frm.asistencia.value){$('bloquePers').hidden=true}
+  if(G.pers){if(!frm.invitados.value)frm.invitados.value=G.nombre;if(!frm.asistencia.value){sel.value=G.pases;$('bloquePers').hidden=G.pases===1;sel.required=true}}
   if(dlg.showModal){dlg.showModal()}else{dlg.setAttribute('open','')}}
 function cerrar(){if(dlg.close){dlg.close()}else{dlg.removeAttribute('open')}}
 if(D.apiRsvp||D.formulario){
@@ -405,7 +406,7 @@ frm.addEventListener('submit',async e=>{
   e.preventDefault();if(frm.web.value)return;
   const btn=$('enviar');btn.disabled=true;btn.textContent='Enviando…';st.textContent='';
   const fd=new URLSearchParams(new FormData(frm));
-  const no=fd.get('asistencia')==='No podremos asistir';if(G.pers){fd.set('folio',G.folio);fd.set('pases',G.pases);fd.set('invitado',G.nombre);if(no)fd.set('personas','0')}
+  const no=fd.get('asistencia')==='No podremos asistir';if(G.pers){fd.set('folio',G.folio);fd.set('pases',G.pases);fd.set('invitado',G.nombre)}if(no)fd.set('personas','0');
   try{
     const r=await fetch(D.apiRsvp,{method:'POST',body:fd});
     const j=await r.json();if(!j.ok)throw new Error(j.error||'error');
@@ -436,7 +437,12 @@ if(G.pers&&G.ok){
   $('para').textContent='Invitación para '+G.nombre;
   frm.addEventListener('change',()=>{const no=frm.asistencia.value==='No podremos asistir';$('bloquePers').hidden=no||G.pases===1;sel.required=!no});
   try{const v=localStorage.getItem('xv_'+G.folio);if(v)marcar(v)}catch(e){}
-}else if(!G.ok){
+}else if(G.ok){
+  const num=document.createElement('input');num.type='number';num.name='personas';num.id='personas';num.min=1;num.step=1;num.inputMode='numeric';num.placeholder='Ej. 4';
+  sel.replaceWith(num);$('bloquePers').querySelector('label').textContent='¿Cuántas personas asistirán, contándote a ti?';
+  frm.addEventListener('change',()=>{const v=frm.asistencia.value,no=v==='No podremos asistir';$('bloquePers').hidden=no||!v;num.required=!no&&!!v});
+}
+else if(!G.ok){
   $('ticket').hidden=false;$('ticket').innerHTML='<p class="bad">Este enlace no es válido. Pide tu invitación personalizada a los anfitriones.</p>';
   $('confirmar').remove();
 }
